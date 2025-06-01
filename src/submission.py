@@ -110,14 +110,13 @@ def neg_sampling_loss_and_gradient(center_word_vec,outside_word_idx,outside_vect
 
   return loss, grad_center_vec, grad_outside_vecs
 
-def skipgram(current_center_word, window_size, outside_words, word2ind, center_word_vectors, outside_vectors, dataset, word2vec_loss_and_gradient=neg_sampling_loss_and_gradient):
+def skipgram(current_center_word, outside_words, word2ind, center_word_vectors, outside_vectors, dataset, word2vec_loss_and_gradient=neg_sampling_loss_and_gradient):
   """ Skip-gram model in word2vec
 
   Implement the skip-gram model in this function.
 
   Arguments:
   current_center_word -- a string of the current center word
-  window_size -- integer, context window size
   outside_words -- list of no more than 2*window_size strings, the outside words
   word2ind -- a dictionary that maps words to their indices in
             the word vector list
@@ -159,7 +158,7 @@ def word2vec_sgd_wrapper(word2vec_model, word2ind, word_vectors, dataset, window
     window_size_1 = random.randint(1, window_size)
     center_word, context = dataset.get_random_context(window_size_1)
 
-    c, gin, gout = word2vec_model(center_word, window_size_1, context, word2ind, center_word_vectors,outside_vectors, dataset, word2vec_loss_and_gradient)
+    c, gin, gout = word2vec_model(center_word, context, word2ind, center_word_vectors,outside_vectors, dataset, word2vec_loss_and_gradient)
     loss += c / batchsize
     grad[:int(N / 2), :] += gin / batchsize
     grad[int(N / 2):, :] += gout / batchsize
