@@ -171,7 +171,7 @@ def test_word2vec():
     print("\n\t\t\tSkip-Gram with naive_softmax_loss_and_gradient\t\t\t")
 
     print("\nYour Result:")
-    loss, dj_dv, dj_du = submission.skipgram(inputs['test_word2vec']['current_center_word'], inputs['test_word2vec']['window_size'],
+    loss, dj_dv, dj_du = submission.skipgram(inputs['test_word2vec']['current_center_word'],
                                   inputs['test_word2vec']['outside_words'],
                                   dummy_tokens, dummy_vectors[:5, :], dummy_vectors[5:, :], dataset,
                                   submission.naive_softmax_loss_and_gradient)
@@ -271,12 +271,12 @@ def hidden_test_word2vec(soln, subm):
     dataset, dummy_vectors, dummy_tokens, tokens, window = hidden_dummy(soln, subm)
 
     student_cost, student_grad_pred, student_grad = student_model(
-        "c", 3, window,
+        "c", window,
         dummy_tokens, dummy_vectors[:len(tokens), :], dummy_vectors[len(tokens):, :], dataset,
         soln_cost_and_grad)
 
     soln_cost, soln_grad_pred, soln_grad = soln_model(
-        "c", 3, window,
+        "c", window,
         dummy_tokens, dummy_vectors[:len(tokens), :], dummy_vectors[len(tokens):, :], dataset,
         soln_cost_and_grad)
 
