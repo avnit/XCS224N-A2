@@ -27,6 +27,7 @@ def sigmoid(x):
   """
 
   ### START CODE HERE
+  s = 1 / (1 + np.exp(-x))
   ### END CODE HERE
 
   return s
@@ -66,6 +67,24 @@ def naive_softmax_loss_and_gradient(center_word_vec,outside_word_idx,outside_vec
   ### to integer overflow.
   
   ### START CODE HERE
+  # Calculate scores u_w^T * v_c for all w in vocabulary
+  scores = outside_vectors.dot(center_word_vec)
+  
+  # Compute softmax probabilities y_hat
+  y_hat = softmax(scores)
+  
+  # Compute the loss J = -log(P(o|c))
+  loss = -np.log(y_hat[outside_word_idx])
+  
+  # Compute the gradient with respect to the center word vector v_c
+  # dJ/dv_c = U^T (y_hat - y)
+  y = np.zeros_like(y_hat)
+  y[outside_word_idx] = 1
+  grad_center_vec = np.dot(outside_vectors.T, y_hat - y)
+  
+  # Compute the gradient with respect to the outside word vectors U
+  # dJ/dU = (y_hat - y) * v_c^T
+  grad_outside_vecs = np.outer(y_hat - y, center_word_vec)
   ### END CODE HERE
 
   return loss, grad_center_vec, grad_outside_vecs
@@ -143,6 +162,21 @@ def skipgram(current_center_word, outside_words, word2ind, center_word_vectors, 
   grad_outside_vectors = np.zeros(outside_vectors.shape)
 
   ### START CODE HERE
+  center_word_idx = word2ind[current_center_word]
+  center_word_vec = center_word_vectors[center_word_idx]
+
+  for outside_word in outside_words:
+      outside_word_idx = word2ind[outside_word]
+      
+      # Calculate loss and gradients for the current context word
+      current_loss, grad_center, grad_outside = \
+          word2vec_loss_and_gradient(center_word_vec, outside_word_idx, 
+                                     outside_vectors, dataset)
+      
+      # Accumulate loss and gradients
+      loss += current_loss
+      grad_center_vecs[center_word_idx] += grad_center
+      grad_outside_vectors += grad_outside
   ### END CODE HERE
 
   return loss, grad_center_vecs, grad_outside_vectors
@@ -243,6 +277,8 @@ def sgd(f, x0, step, iterations, postprocessing=None, use_saved=False,PRINT_EVER
 
     loss = None
     ### START CODE HERE
+    loss, grad = f(x)
+    x -= step * grad
     ### END CODE HERE
 
     x = postprocessing(x)
